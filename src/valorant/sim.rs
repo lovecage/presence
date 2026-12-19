@@ -44,9 +44,7 @@ struct Match {
 
 #[derive(Debug, Clone)]
 enum Phase {
-	/// Game and Tracker closed: no presence.
-	Closed,
-	/// Game closed, Tracker still open in the background.
+	/// A break: the game is closed and Tracker stays open in the background.
 	Reviewing,
 	Menu,
 	Queue(Pick),
@@ -99,7 +97,7 @@ impl Sim {
 		let mut sim = Sim {
 			settings,
 			rng: StdRng::seed_from_u64(seed),
-			phase: Phase::Closed,
+			phase: Phase::Menu,
 			until: now,
 			timer: now,
 			party: 1,
@@ -210,26 +208,24 @@ impl Sim {
 	}
 
 	fn step(&mut self, at: u64) {
-		let phase = std::mem::replace(&mut self.phase, Phase::Closed);
+		let phase = std::mem::replace(&mut self.phase, Phase::Menu);
 		match phase {
-			Phase::Closed => self.open_session(at),
 			Phase::Reviewing => {
-				if self.rng.random_bool(0.25) {
-					// The game relaunches while Tracker is still open, so its timer carries on.
-					let timer = self.timer;
-					self.open_session(at);
-					self.timer = timer;
-				} else {
-					self.phase = Phase::Closed;
-					self.until = at + self.rng.random_range(30 * MIN..5 * 60 * MIN);
-				}
+				// The game relaunches while Tracker is still open, so its timer carries on.
+				let timer = self.timer;
+				self.open_session(at);
+				self.timer = timer;
 			}
 			Phase::Menu if self.matches_left == 0 => {
-				// Tracker stays open after the game closes, showing "Reviewing Stats"
-				// with the timer still counting from the last match, until it is closed.
+				// The game closes and Tracker stays open, showing "Reviewing Stats" with
+				// the timer still counting from the last match. Most breaks are long.
 				self.phase = Phase::Reviewing;
-				self.until =
-					at + if self.rng.random_bool(0.6) { self.rng.random_range(MIN..15 * MIN) } else { self.rng.random_range(15 * MIN..2 * 60 * MIN) };
+				let mut length =
+					if self.rng.random_bool(0.6) { self.rng.random_range(MIN..15 * MIN) } else { self.rng.random_range(15 * MIN..2 * 60 * MIN) };
+				if self.rng.random_bool(0.75) {
+					length += self.rng.random_range(30 * MIN..5 * 60 * MIN);
+				}
+				self.until = at + length;
 			}
 			Phase::Menu => match self.pick(&content::current()) {
 				Some(pick) => {
@@ -378,7 +374,7 @@ impl Sim {
 	}
 
 	/// The presence the Valorant Tracker app would show right now, or `None`
-	/// while the game and Tracker are closed.
+	/// when every option is switched off.
 	pub fn activity(&self) -> Option<Activity> {
 		let settings = &self.settings;
 		// Tracker clears its presence when every option is switched off.
@@ -396,7 +392,6 @@ impl Sim {
 		let prefix = |pick: &Pick| if settings.show_mode { format!("{}: ", pick.mode.name) } else { String::new() };
 
 		let (details, agent) = match &self.phase {
-			Phase::Closed => return None,
 			Phase::Reviewing => {
 				activity.details = Some("Reviewing Stats".into());
 				return Some(activity);
@@ -445,8 +440,7 @@ impl Sim {
 	/// A short label for the UI, such as "Competitive on Bind, 7 - 5".
 	pub fn describe(&self) -> String {
 		match &self.phase {
-			Phase::Closed => "Game closed".into(),
-			Phase::Reviewing => "Game closed, Tracker open".into(),
+			Phase::Reviewing => "On a break: game closed, Tracker open".into(),
 			Phase::Menu => match &self.last_match {
 				Some(last) if last.kills + last.deaths > 0 => format!("In the main menu (last match {} - {})", last.kills, last.deaths),
 				Some(last) => {
@@ -605,19 +599,28 @@ mod tests {
 	}
 
 	#[test]
-	fn breaks_clear_the_presence_and_sessions_return() {
+	fn breaks_show_reviewing_stats_and_sessions_return() {
 		let (sim, results) = run(Settings::default(), 6, 7);
 		assert!(results.len() > 20);
 		let mut sim = sim;
-		let mut closed = 0;
+		let mut breaks = 0;
 		for _ in 0..2000 {
 			let at = sim.until;
+			let timer = sim.timer;
+			let was_reviewing = matches!(sim.phase, Phase::Reviewing);
 			sim.advance(at);
-			if sim.activity().is_none() {
-				closed += 1;
+			let activity = sim.activity().expect("the presence never clears");
+			if was_reviewing {
+				// The game relaunched with Tracker's timer still running.
+				assert!(matches!(sim.phase, Phase::Menu));
+				assert_eq!(sim.timer, timer);
+			}
+			if matches!(sim.phase, Phase::Reviewing) {
+				breaks += 1;
+				assert_eq!(activity.details.as_deref(), Some("Reviewing Stats"));
 			}
 		}
-		assert!(closed > 0, "the game never closed");
+		assert!(breaks > 0, "the game never closed");
 	}
 
 	#[test]

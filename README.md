@@ -5,7 +5,7 @@
 A Discord rich presence customizer for Windows, written in Rust.
 
 - **Custom profiles:** set the title, both text lines, the timer (elapsed or countdown), large and small images with hover text, party size and up to two buttons. A live preview draws the card as Discord shows it.
-- **Templates:** start a profile from a ready-made presence. The **Valorant Tracker App** template plays out realistic Valorant sessions: queues, agent select, matches with round-by-round scores, overtime, rank changes, and breaks where the game closes.
+- **Templates:** start a profile from a ready-made presence. The **Valorant Tracker App** template plays out realistic Valorant sessions: queues, agent select, matches with round-by-round scores, overtime, rank changes, and breaks where the game closes and Tracker shows Reviewing Stats.
 - **Tray:** closing the window hides it to the tray (a setting), and the tray menu switches profiles, stops the presence or quits.
 - **No setup:** profiles work without creating a Discord application. Several Discord clients on one PC are supported; pick the account at the top of the window.
 

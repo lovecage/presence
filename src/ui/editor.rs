@@ -156,7 +156,7 @@ pub fn valorant(ui: &mut egui::Ui, settings: &mut valorant::Settings) {
 	ui.label(RichText::new(format!("Map pool: {}", pool.join(", "))).weak());
 
 	section(ui, "Sessions");
-	ui.checkbox(&mut settings.breaks, "Take breaks: the game closes after a few matches and comes back later");
+	ui.checkbox(&mut settings.breaks, "Take breaks: after a few matches the game closes and the presence shows Reviewing Stats until it comes back");
 
 	section(ui, "Shown on Discord");
 	ui.label(RichText::new("The Valorant Tracker app's own Discord options.").weak());

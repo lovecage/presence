@@ -27,7 +27,7 @@ pub struct Settings {
 	/// Competitive wins and losses move `tier` and `rr`.
 	pub rank_moves: bool,
 	pub modes: Vec<ModeWeight>,
-	/// Sessions end: the game closes, and the presence clears until the next session.
+	/// Sessions end: the game closes and the presence shows "Reviewing Stats" until the next session.
 	pub breaks: bool,
 	pub show_agent: bool,
 	pub show_party: bool,
