@@ -166,27 +166,3 @@ pub fn valorant(ui: &mut egui::Ui, settings: &mut valorant::Settings) {
 	ui.checkbox(&mut settings.show_rank, "Current Rank");
 	ui.checkbox(&mut settings.show_agent, "Current Agent");
 }
-
-pub fn marvel(ui: &mut egui::Ui, settings: &mut crate::marvel::Settings) {
-	use crate::marvel::TEAM_MAX;
-
-	section(ui, "Team");
-	ui.label(RichText::new("Alone the card says Idle; in a team it says In Team with the size and an Ask to Join button.").weak());
-	ui.horizontal(|ui| {
-		ui.label("Team size from");
-		ui.add(egui::DragValue::new(&mut settings.team_min).range(1..=TEAM_MAX));
-		ui.label("to");
-		ui.add(egui::DragValue::new(&mut settings.team_max).range(settings.team_min..=TEAM_MAX));
-	});
-	settings.team_max = settings.team_max.max(settings.team_min);
-	ui.label(RichText::new("Set both to 1 to stay Idle.").weak());
-
-	section(ui, "Small image");
-	egui::Grid::new("marvel-small").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
-		field(ui, "Image", &mut settings.small_image, "https://... (a hero portrait)");
-		field(ui, "Hover", &mut settings.small_text, "shown on hover");
-	});
-
-	section(ui, "Sessions");
-	ui.checkbox(&mut settings.breaks, "Take breaks: the game closes after a while and comes back later");
-}

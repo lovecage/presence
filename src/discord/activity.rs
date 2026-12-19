@@ -55,10 +55,6 @@ pub struct Activity {
 	pub small_text: Option<String>,
 	/// `[current, max]`, which Discord appends to the state as "(1 of 5)".
 	pub party: Option<[u32; 2]>,
-	/// Groups members of one party; a fixed id is used when this is `None`.
-	pub party_id: Option<String>,
-	/// With a party, makes Discord show "Ask to Join". Discord shows either this or `buttons`.
-	pub join_secret: Option<String>,
 	pub buttons: Vec<Button>,
 }
 
@@ -98,11 +94,7 @@ impl Activity {
 		}
 
 		if let Some(size) = self.party {
-			let id = self.party_id.as_deref().unwrap_or("presence-party");
-			activity.insert("party".into(), json!({ "id": id, "size": size }));
-		}
-		if let Some(secret) = &self.join_secret {
-			activity.insert("secrets".into(), json!({ "join": secret }));
+			activity.insert("party".into(), json!({ "id": "presence-party", "size": size }));
 		}
 
 		let buttons: Vec<Value> = self
