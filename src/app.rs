@@ -284,6 +284,7 @@ impl App {
 				match &mut profile.source {
 					Source::Custom(custom) => editor::custom(ui, custom),
 					Source::Valorant(settings) => editor::valorant(ui, settings),
+					Source::MarvelRivals(settings) => editor::marvel(ui, settings),
 				}
 			});
 
@@ -291,12 +292,15 @@ impl App {
 			let profile = shared.config.profile(id).expect("checked above");
 			let app_name = match &profile.source {
 				Source::Valorant(_) => "Valorant Tracker App",
+				Source::MarvelRivals(_) => crate::marvel::APP_NAME,
+				Source::Custom(custom) if custom.client_id() == crate::marvel::CLIENT_ID => crate::marvel::APP_NAME,
 				Source::Custom(custom) if custom.client_id() == data::TRACKER_CLIENT_ID => "Valorant Tracker App",
 				Source::Custom(_) => "Discord application",
 			};
+			let app_icon = (profile.client_id() == crate::marvel::CLIENT_ID).then_some(crate::marvel::APP_ICON);
 			if running {
 				ui.label(RichText::new("Live on Discord").strong());
-				card::show(ui, status.shown.as_ref(), app_name, now);
+				card::show(ui, status.shown.as_ref(), app_name, app_icon, now);
 				if let Some(scene) = &status.scene {
 					ui.label(RichText::new(scene).weak());
 				}
@@ -308,8 +312,9 @@ impl App {
 				let preview = match &profile.source {
 					Source::Custom(custom) => Some(custom.activity(now - 376_000, now)),
 					Source::Valorant(settings) => valorant::sim::preview(settings, now),
+					Source::MarvelRivals(settings) => crate::marvel::preview(settings, now),
 				};
-				card::show(ui, preview.as_ref(), app_name, now);
+				card::show(ui, preview.as_ref(), app_name, app_icon, now);
 				ui.label(RichText::new("Press Start to show it on Discord.").weak());
 			}
 		});

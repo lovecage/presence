@@ -3,6 +3,7 @@
 mod app;
 mod discord;
 mod engine;
+mod marvel;
 mod platform;
 mod profile;
 mod store;

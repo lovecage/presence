@@ -85,6 +85,7 @@ pub enum Event {
 enum Driver {
 	Custom { profile: Profile, started: u64 },
 	Valorant { profile: Profile, sim: Sim },
+	Marvel { profile: Profile, sim: crate::marvel::Sim },
 }
 
 impl Driver {
@@ -95,12 +96,16 @@ impl Driver {
 				let sim = Sim::new(settings.clone(), now ^ 0x9e37_79b9_7f4a_7c15, now);
 				Driver::Valorant { profile, sim }
 			}
+			Source::MarvelRivals(settings) => {
+				let sim = crate::marvel::Sim::new(settings.clone(), now ^ 0x9e37_79b9_7f4a_7c15, now);
+				Driver::Marvel { profile, sim }
+			}
 		}
 	}
 
 	fn profile(&self) -> &Profile {
 		match self {
-			Driver::Custom { profile, .. } | Driver::Valorant { profile, .. } => profile,
+			Driver::Custom { profile, .. } | Driver::Valorant { profile, .. } | Driver::Marvel { profile, .. } => profile,
 		}
 	}
 
@@ -109,6 +114,10 @@ impl Driver {
 		match (self, &edited.source) {
 			(Driver::Custom { profile, .. }, Source::Custom(_)) if profile.id == edited.id => *profile = edited,
 			(Driver::Valorant { profile, sim }, Source::Valorant(settings)) if profile.id == edited.id => {
+				sim.update_settings(settings.clone());
+				*profile = edited;
+			}
+			(Driver::Marvel { profile, sim }, Source::MarvelRivals(settings)) if profile.id == edited.id => {
 				sim.update_settings(settings.clone());
 				*profile = edited;
 			}
@@ -127,6 +136,10 @@ impl Driver {
 				(Some(activity), next)
 			}
 			Driver::Valorant { sim, .. } => {
+				sim.advance(now);
+				(sim.activity(), Some(sim.next_change()))
+			}
+			Driver::Marvel { sim, .. } => {
 				sim.advance(now);
 				(sim.activity(), Some(sim.next_change()))
 			}
@@ -305,6 +318,7 @@ impl Worker {
 				self.rank = Some(rank);
 				Some(sim.describe())
 			}
+			Driver::Marvel { sim, .. } => Some(sim.describe()),
 			Driver::Custom { .. } => None,
 		};
 		self.set_status(|status| status.scene = scene);

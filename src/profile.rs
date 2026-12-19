@@ -90,6 +90,8 @@ impl CustomPresence {
 			small_image: text(&self.small_image),
 			small_text: text(&self.small_text),
 			party: self.party,
+			party_id: None,
+			join_secret: None,
 			buttons: self.buttons.clone(),
 		}
 	}
@@ -99,6 +101,7 @@ impl CustomPresence {
 pub enum Source {
 	Custom(CustomPresence),
 	Valorant(valorant::Settings),
+	MarvelRivals(crate::marvel::Settings),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -113,11 +116,16 @@ impl Profile {
 		match &self.source {
 			Source::Custom(custom) => custom.client_id(),
 			Source::Valorant(_) => valorant::data::TRACKER_CLIENT_ID,
+			Source::MarvelRivals(_) => crate::marvel::CLIENT_ID,
 		}
 	}
 }
 
 /// The templates offered by "New from template".
 pub fn templates() -> Vec<(&'static str, Source)> {
-	vec![("Valorant Tracker App", Source::Valorant(valorant::Settings::default())), ("Custom", Source::Custom(CustomPresence::default()))]
+	vec![
+		("Valorant Tracker App", Source::Valorant(valorant::Settings::default())),
+		("Marvel Rivals", Source::MarvelRivals(crate::marvel::Settings::default())),
+		("Custom", Source::Custom(CustomPresence::default())),
+	]
 }

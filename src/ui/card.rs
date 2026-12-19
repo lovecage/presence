@@ -53,7 +53,8 @@ fn image(ui: &mut egui::Ui, rect: Rect, source: &str, rounding: f32, hover: Opti
 }
 
 /// The card for `activity`, titled with the application's name unless the activity names itself.
-pub fn show(ui: &mut egui::Ui, activity: Option<&Activity>, app_name: &str, now: u64) {
+/// `app_icon` stands in for the large image when the activity sets none, as Discord does.
+pub fn show(ui: &mut egui::Ui, activity: Option<&Activity>, app_name: &str, app_icon: Option<&str>, now: u64) {
 	egui::Frame::new().fill(CARD).corner_radius(CornerRadius::same(8)).inner_margin(12).show(ui, |ui| {
 		ui.set_width(360.0);
 		let Some(activity) = activity else {
@@ -63,7 +64,8 @@ pub fn show(ui: &mut egui::Ui, activity: Option<&Activity>, app_name: &str, now:
 		ui.label(RichText::new(activity.kind.label()).size(12.0).strong().color(TEXT));
 		ui.add_space(6.0);
 		ui.horizontal_top(|ui| {
-			if let Some(large) = activity.large_image.as_deref() {
+			let large = activity.large_image.as_deref().or(app_icon);
+			if let Some(large) = large {
 				let (rect, _) = ui.allocate_exact_size(Vec2::splat(LARGE), Sense::hover());
 				image(ui, rect, large, 8.0, activity.large_text.as_deref());
 				if let Some(small) = activity.small_image.as_deref() {
@@ -102,6 +104,12 @@ pub fn show(ui: &mut egui::Ui, activity: Option<&Activity>, app_name: &str, now:
 				}
 			});
 		});
+		if activity.join_secret.is_some() && activity.party.is_some() {
+			ui.add_space(8.0);
+			let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), 32.0), Sense::hover());
+			ui.painter().rect(rect, 4.0, BUTTON, Stroke::NONE, egui::StrokeKind::Inside);
+			ui.painter().text(rect.center(), Align2::CENTER_CENTER, "Ask to Join", FontId::proportional(14.0), TITLE);
+		}
 		for button in activity.buttons.iter().filter(|button| !button.label.trim().is_empty()).take(2) {
 			ui.add_space(8.0);
 			let (rect, response) = ui.allocate_exact_size(vec2(ui.available_width(), 32.0), Sense::click());
