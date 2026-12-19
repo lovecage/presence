@@ -1,0 +1,98 @@
+{
+	"rotation": [
+		{
+			"id": "abyss",
+			"name": "Abyss",
+			"image": "https://trackercdn.com/cdn/tracker.gg/valorant/db/maps/9.0/abyss.jpg"
+		},
+		{
+			"id": "bind",
+			"name": "Bind",
+			"image": "https://trackercdn.com/cdn/tracker.gg/valorant/db/maps/7.04/bind.jpg"
+		},
+		{
+			"id": "corrode",
+			"name": "Corrode",
+			"image": "https://titles.trackercdn.com/valorant-api/maps/1c18ab1f-420d-0d8b-71d0-77ad3c439115/splash.png"
+		},
+		{
+			"id": "haven",
+			"name": "Haven",
+			"image": "https://trackercdn.com/cdn/tracker.gg/valorant/db/maps/7.04/haven.jpg"
+		},
+		{
+			"id": "lotus",
+			"name": "Lotus",
+			"image": "https://trackercdn.com/cdn/tracker.gg/valorant/db/maps/7.04/lotus.jpg"
+		},
+		{
+			"id": "sunset",
+			"name": "Sunset",
+			"image": "https://trackercdn.com/cdn/tracker.gg/valorant/db/maps/7.04/sunset.jpg"
+		},
+		{
+			"id": "summit",
+			"name": "Summit",
+			"image": "https://titles.trackercdn.com/valorant-api/maps/756da597-416b-c0f2-f47b-afbdf28670bc/splash.png"
+		}
+	],
+	"team_deathmatch": [
+		{
+			"id": "district",
+			"name": "District",
+			"image": "https://trackercdn.com/cdn/tracker.gg/valorant/db/maps/7.04/district.jpg"
+		},
+		{
+			"id": "drift",
+			"name": "Drift",
+			"image": "https://trackercdn.com/cdn/tracker.gg/valorant/db/maps/7.04/drift.jpg"
+		},
+		{
+			"id": "glitch",
+			"name": "Glitch",
+			"image": "https://titles.trackercdn.com/valorant-api/maps/d6336a5a-428f-c591-98db-c8a291159134/splash.png"
+		},
+		{
+			"id": "kasbah",
+			"name": "Kasbah",
+			"image": "https://trackercdn.com/cdn/tracker.gg/valorant/db/maps/7.04/kasbah.jpg"
+		},
+		{
+			"id": "piazza",
+			"name": "Piazza",
+			"image": "https://trackercdn.com/cdn/tracker.gg/valorant/db/maps/7.04/piazza.jpg"
+		}
+	],
+	"agents": [
+		"Astra",
+		"Breach",
+		"Brimstone",
+		"Chamber",
+		"Clove",
+		"Cypher",
+		"Deadlock",
+		"Fade",
+		"Gekko",
+		"Harbor",
+		"Hush",
+		"Iso",
+		"Jett",
+		"KAY/O",
+		"Killjoy",
+		"Miks",
+		"Neon",
+		"Omen",
+		"Phoenix",
+		"Raze",
+		"Reyna",
+		"Sage",
+		"Skye",
+		"Sova",
+		"Tejo",
+		"Veto",
+		"Viper",
+		"Vyse",
+		"Waylay",
+		"Yoru"
+	]
+}
